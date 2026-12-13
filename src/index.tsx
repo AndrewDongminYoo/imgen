@@ -616,23 +616,45 @@ function App() {
   );
 }
 
-// This returns before the renderer is created: createCliRenderer() takes exclusive ownership of
-// stdin and stdout, so a flag answered after it would be answered onto a screen the TUI has
-// already claimed. The number comes from package.json rather than being restated here, so it
-// cannot drift from the release it is cut against; Bun bundles the import into the binary.
-if (process.argv.includes("--version")) {
-  process.stdout.write(`imgen ${version}\n`);
-  process.exit(0);
-}
+const ROOT_HELP = `Usage: imgen [--help | --version]
+       imgen doctor [--help | --json]
 
-if (process.argv[2] === "doctor") {
+Browse and generate images in an interactive terminal.
+
+Examples:
+  imgen                Open the image browser
+  imgen --version      Show the installed version
+  imgen doctor --help  Show diagnostic options
+`;
+
+const DOCTOR_HELP = `Usage: imgen doctor [--help | --json]
+
+Check the Codex CLI, the image_generation feature, and the configuration path.
+
+Examples:
+  imgen doctor         Show diagnostic results
+  imgen doctor --json  Print diagnostic results as JSON
+`;
+
+const args = process.argv.slice(2);
+const isDoctor = args[0] === "doctor";
+
+// Resolve command-line requests before OpenTUI takes ownership of stdin and stdout.
+if (args.includes("--version")) {
+  process.stdout.write(`imgen ${version}\n`);
+} else if (args.includes("--help") || args.includes("-h")) {
+  process.stdout.write(isDoctor ? DOCTOR_HELP : ROOT_HELP);
+} else if (isDoctor) {
   const report = runDoctor();
   process.stdout.write(
-    process.argv.includes("--json")
+    args.includes("--json")
       ? `${JSON.stringify(report, null, 2)}\n`
       : `imgen doctor\n${report.checks.map((check) => `${check.ok ? "✓" : "✗"} ${check.name}: ${check.detail}`).join("\n")}\n`,
   );
   process.exitCode = report.ok ? 0 : 1;
+} else if (!process.stdin.isTTY || !process.stdout.isTTY) {
+  process.stderr.write("imgen requires an interactive terminal. Run imgen --help for usage.\n");
+  process.exitCode = 1;
 } else {
   const renderer = await createCliRenderer();
   createRoot(renderer).render(<App />);

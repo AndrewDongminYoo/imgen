@@ -40,7 +40,7 @@ Both spawn with `stdio: ["ignore", …]` — piped stdin is appended to the prom
 A missing `out.png` reports failure instead of selecting another session's image.
 `src/core.test.ts` covers missing output and concurrent runs with separate requested outputs.
 
-`index.tsx` holds the whole UI and all key handling in one `useKeyboard`.
+`index.tsx` holds the screen layout and all key handling in one `useKeyboard`, with `prompt-reader.tsx` split out so the reader layout can be tested directly.
 The `typing` branch returns early — a focused editor owns every key that branch does not claim.
 Attaching a reference is the exception: ⌘V never arrives as a key at all, so it lands in a separate `usePaste` handler that branches on the pasted _text_, not on any metadata.
 Read the `warp-paste-shapes` memory before changing that branch — the shapes in it are measured, not inferred.

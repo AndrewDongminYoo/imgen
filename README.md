@@ -27,6 +27,9 @@ enabled — `codex features list` should show `image_generation stable true`.
 
 ## Use
 
+Run `imgen` in an interactive terminal to open the image browser.
+Run `imgen --help` for command-line usage.
+
 ```bash
 imgen
 ```
@@ -39,6 +42,7 @@ It does not change the configuration path.
 ```bash
 imgen doctor
 imgen doctor --json
+imgen doctor --help
 ```
 
 | Key                             | Action                                                      |

@@ -27,6 +27,7 @@ import {
   pasteImageFromClipboard,
 } from "./clipboard.ts";
 import { filterShots, listShots, type Shot } from "./library.ts";
+import { PromptReader } from "./prompt-reader.tsx";
 import { recordPrompt } from "./prompts.ts";
 import { rerollOptions } from "./reroll.ts";
 import { saveImage } from "./save.ts";
@@ -88,9 +89,6 @@ function ago(ms: number): string {
 }
 
 const GALLERY_WIDTH = 32;
-
-/** Rows the prompt reader takes out of the preview; the image keeps the rest. */
-const READER_ROWS = 10;
 
 /** Fixed-width and hard-truncated, because a wrapped row desynchronises every row beneath it. */
 function galleryLabel(shot: Shot, focused: boolean): string {
@@ -552,12 +550,12 @@ function App() {
               not into the cell grid, so what wins where text overlaps it is the emulator's call
               and cannot be settled from here. Splitting the pane looks the same everywhere. */}
           {reading && selected?.prompt ? (
-            <box height={READER_ROWS} border borderColor={ACCENT} flexDirection="column">
-              <text fg={ACCENT}>prompt — j/k scroll · c copies it · enter or esc closes</text>
-              <scrollbox ref={reader} flexGrow={1}>
-                <text fg={MUTED}>{selected.prompt}</text>
-              </scrollbox>
-            </box>
+            <PromptReader
+              prompt={selected.prompt}
+              scrollRef={reader}
+              accentColor={ACCENT}
+              textColor={MUTED}
+            />
           ) : null}
         </box>
       </box>
